@@ -68,6 +68,7 @@ pipeline {
   post {
     always {
       archiveArtifacts artifacts: 'terraform.tfstate', fingerprint: true, allowEmptyArchive: true
+      deleteDir()
     }
   }
 }
