@@ -40,6 +40,10 @@ pipeline {
 
     stage('Prepare Terraform state bucket') {
       steps {
+        withCredentials([
+                    [$class: 'AmazonWebServicesCredentialsBinding',
+                     credentialsId: 'terraform_actions']
+                ])
         sh '''
           set -eu
           bucket_region="ap-south-1"
