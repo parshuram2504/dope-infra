@@ -89,14 +89,19 @@ pipeline {
 
     stage('Terraform init') {
       steps {
-        sh '''
-          terraform init -input=false -migrate-state \
-            -backend-config="bucket=${TF_STATE_BUCKET}" \
-            -backend-config="key=dope-infra/terraform.tfstate" \
-            -backend-config="region=ap-south-1" \
-            -backend-config="encrypt=true" \
-            -backend-config="use_lockfile=true"
-        '''
+        withCredentials([
+          [$class: 'AmazonWebServicesCredentialsBinding',
+           credentialsId: 'terraform_actions']
+        ]) {
+          sh '''
+            terraform init -input=false -migrate-state \
+              -backend-config="bucket=${TF_STATE_BUCKET}" \
+              -backend-config="key=dope-infra/terraform.tfstate" \
+              -backend-config="region=ap-south-1" \
+              -backend-config="encrypt=true" \
+              -backend-config="use_lockfile=true"
+          '''
+        }
         script {
           env.TF_BACKEND_READY = 'true'
         }
@@ -129,7 +134,12 @@ pipeline {
         expression { !params.ENABLE_RESOURCES }
       }
       steps {
-        sh 'terraform destroy -input=false -auto-approve'
+        withCredentials([
+          [$class: 'AmazonWebServicesCredentialsBinding',
+           credentialsId: 'terraform_actions']
+        ]) {
+          sh 'terraform destroy -input=false -auto-approve'
+        }
       }
     }
   }
@@ -138,8 +148,13 @@ pipeline {
     always {
       script {
         if (env.TF_BACKEND_READY == 'true') {
-          sh 'aws s3 cp "s3://${TF_STATE_BUCKET}/dope-infra/terraform.tfstate" terraform.tfstate --region ap-south-1'
-          archiveArtifacts artifacts: 'terraform.tfstate', fingerprint: true
+          withCredentials([
+            [$class: 'AmazonWebServicesCredentialsBinding',
+             credentialsId: 'terraform_actions']
+          ]) {
+            sh 'aws s3 cp "s3://${TF_STATE_BUCKET}/dope-infra/terraform.tfstate" terraform.tfstate --region ap-south-1'
+            archiveArtifacts artifacts: 'terraform.tfstate', fingerprint: true
+          }
         }
       }
     }
