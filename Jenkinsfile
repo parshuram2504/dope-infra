@@ -41,48 +41,49 @@ pipeline {
     stage('Prepare Terraform state bucket') {
       steps {
         withCredentials([
-                    [$class: 'AmazonWebServicesCredentialsBinding',
-                     credentialsId: 'terraform_actions']
-                ])
-        sh '''
-          set -eu
-          bucket_region="ap-south-1"
-          state_key="dope-infra/terraform.tfstate"
+          [$class: 'AmazonWebServicesCredentialsBinding',
+           credentialsId: 'terraform_actions']
+        ]) {
+          sh '''
+            set -eu
+            bucket_region="ap-south-1"
+            state_key="dope-infra/terraform.tfstate"
 
-          if aws s3api head-bucket --bucket "$TF_STATE_BUCKET" --region "$bucket_region" >/dev/null 2>&1; then
-            echo "Using existing state bucket: $TF_STATE_BUCKET"
-          else
-            if [ "$ENABLE_RESOURCES" != "true" ]; then
-              echo "Cannot destroy: the configured state bucket is missing or inaccessible." >&2
-              exit 1
-            fi
-            if [ "$CREATE_STATE_BUCKET" != "true" ]; then
-              echo "State bucket does not exist and CREATE_STATE_BUCKET is disabled." >&2
-              exit 1
+            if aws s3api head-bucket --bucket "$TF_STATE_BUCKET" --region "$bucket_region" >/dev/null 2>&1; then
+              echo "Using existing state bucket: $TF_STATE_BUCKET"
+            else
+              if [ "$ENABLE_RESOURCES" != "true" ]; then
+                echo "Cannot destroy: the configured state bucket is missing or inaccessible." >&2
+                exit 1
+              fi
+              if [ "$CREATE_STATE_BUCKET" != "true" ]; then
+                echo "State bucket does not exist and CREATE_STATE_BUCKET is disabled." >&2
+                exit 1
+              fi
+
+              aws s3api create-bucket \
+                --bucket "$TF_STATE_BUCKET" \
+                --region "$bucket_region" \
+                --create-bucket-configuration LocationConstraint="$bucket_region"
             fi
 
-            aws s3api create-bucket \
+            aws s3api put-public-access-block \
               --bucket "$TF_STATE_BUCKET" \
               --region "$bucket_region" \
-              --create-bucket-configuration LocationConstraint="$bucket_region"
-          fi
+              --public-access-block-configuration \
+              BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+            aws s3api put-bucket-versioning \
+              --bucket "$TF_STATE_BUCKET" \
+              --region "$bucket_region" \
+              --versioning-configuration Status=Enabled
 
-          aws s3api put-public-access-block \
-            --bucket "$TF_STATE_BUCKET" \
-            --region "$bucket_region" \
-            --public-access-block-configuration \
-            BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
-          aws s3api put-bucket-versioning \
-            --bucket "$TF_STATE_BUCKET" \
-            --region "$bucket_region" \
-            --versioning-configuration Status=Enabled
-
-          if [ "$ENABLE_RESOURCES" != "true" ] &&
-            ! aws s3api head-object --bucket "$TF_STATE_BUCKET" --key "$state_key" --region "$bucket_region" >/dev/null; then
-            echo "Cannot destroy: Terraform state was not found at s3://$TF_STATE_BUCKET/$state_key." >&2
-            exit 1
-          fi
-        '''
+            if [ "$ENABLE_RESOURCES" != "true" ] &&
+              ! aws s3api head-object --bucket "$TF_STATE_BUCKET" --key "$state_key" --region "$bucket_region" >/dev/null; then
+              echo "Cannot destroy: Terraform state was not found at s3://$TF_STATE_BUCKET/$state_key." >&2
+              exit 1
+            fi
+          '''
+        }
       }
     }
 
@@ -108,17 +109,18 @@ pipeline {
       }
       steps {
         withCredentials([
-                    [$class: 'AmazonWebServicesCredentialsBinding',
-                     credentialsId: 'terraform_actions']
-                ])
-        sh '''
-          terraform apply -input=false -auto-approve \
-            -var="enable_nat_gateway=${ENABLE_NAT_GATEWAY}" \
-            -var="enable_eks=${ENABLE_EKS}" \
-            -var="enable_jump_host=${ENABLE_JUMP_HOST}" \
-            -var="jump_host_ami=${EC2_AMI}" \
-            -var="jump_host_instance_type=${EC2_INSTANCE_TYPE}"
-        '''
+          [$class: 'AmazonWebServicesCredentialsBinding',
+           credentialsId: 'terraform_actions']
+        ]) {
+          sh '''
+            terraform apply -input=false -auto-approve \
+              -var="enable_nat_gateway=${ENABLE_NAT_GATEWAY}" \
+              -var="enable_eks=${ENABLE_EKS}" \
+              -var="enable_jump_host=${ENABLE_JUMP_HOST}" \
+              -var="jump_host_ami=${EC2_AMI}" \
+              -var="jump_host_instance_type=${EC2_INSTANCE_TYPE}"
+          '''
+        }
       }
     }
 
