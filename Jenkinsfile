@@ -45,7 +45,7 @@ pipeline {
           bucket_region="ap-south-1"
           state_key="dope-infra/terraform.tfstate"
 
-          if aws s3api head-bucket --bucket "$TF_STATE_BUCKET" >/dev/null 2>&1; then
+          if aws s3api head-bucket --bucket "$TF_STATE_BUCKET" --region "$bucket_region" >/dev/null 2>&1; then
             echo "Using existing state bucket: $TF_STATE_BUCKET"
           else
             if [ "$ENABLE_RESOURCES" != "true" ]; then
@@ -65,14 +65,16 @@ pipeline {
 
           aws s3api put-public-access-block \
             --bucket "$TF_STATE_BUCKET" \
+            --region "$bucket_region" \
             --public-access-block-configuration \
             BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
           aws s3api put-bucket-versioning \
             --bucket "$TF_STATE_BUCKET" \
+            --region "$bucket_region" \
             --versioning-configuration Status=Enabled
 
           if [ "$ENABLE_RESOURCES" != "true" ] &&
-            ! aws s3api head-object --bucket "$TF_STATE_BUCKET" --key "$state_key" >/dev/null; then
+            ! aws s3api head-object --bucket "$TF_STATE_BUCKET" --key "$state_key" --region "$bucket_region" >/dev/null; then
             echo "Cannot destroy: Terraform state was not found at s3://$TF_STATE_BUCKET/$state_key." >&2
             exit 1
           fi
@@ -101,6 +103,10 @@ pipeline {
         expression { params.ENABLE_RESOURCES }
       }
       steps {
+        withCredentials([
+                    [$class: 'AmazonWebServicesCredentialsBinding',
+                     credentialsId: 'terraform_actions']
+                ])
         sh '''
           terraform apply -input=false -auto-approve \
             -var="enable_nat_gateway=${ENABLE_NAT_GATEWAY}" \
@@ -126,7 +132,7 @@ pipeline {
     always {
       script {
         if (env.TF_BACKEND_READY == 'true') {
-          sh 'aws s3 cp "s3://${TF_STATE_BUCKET}/dope-infra/terraform.tfstate" terraform.tfstate'
+          sh 'aws s3 cp "s3://${TF_STATE_BUCKET}/dope-infra/terraform.tfstate" terraform.tfstate --region ap-south-1'
           archiveArtifacts artifacts: 'terraform.tfstate', fingerprint: true
         }
       }
