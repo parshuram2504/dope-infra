@@ -1,5 +1,6 @@
 resource "aws_iam_role" "eks_cluster" {
-  name = "${local.env}-eks-cluster-role"
+  count = var.enable_eks ? 1 : 0
+  name  = "${local.env}-eks-cluster-role"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -18,13 +19,15 @@ resource "aws_iam_role" "eks_cluster" {
 }
 
 resource "aws_iam_role_policy_attachment" "eks_cluster_policy" {
-  role       = aws_iam_role.eks_cluster.name
+  count      = var.enable_eks ? 1 : 0
+  role       = aws_iam_role.eks_cluster[0].name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
 }
 
 resource "aws_eks_cluster" "main" {
+  count    = var.enable_eks ? 1 : 0
   name     = "${local.env}-eks"
-  role_arn = aws_iam_role.eks_cluster.arn
+  role_arn = aws_iam_role.eks_cluster[0].arn
 
   vpc_config {
     subnet_ids              = [for subnet in aws_subnet.private : subnet.id]
@@ -42,7 +45,8 @@ resource "aws_eks_cluster" "main" {
 }
 
 resource "aws_iam_role" "eks_nodes" {
-  name = "${local.env}-eks-node-role"
+  count = var.enable_eks ? 1 : 0
+  name  = "${local.env}-eks-node-role"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -61,20 +65,21 @@ resource "aws_iam_role" "eks_nodes" {
 }
 
 resource "aws_iam_role_policy_attachment" "eks_nodes" {
-  for_each = toset([
+  for_each = var.enable_eks ? toset([
     "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy",
     "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy",
     "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
-  ])
+  ]) : toset([])
 
-  role       = aws_iam_role.eks_nodes.name
+  role       = aws_iam_role.eks_nodes[0].name
   policy_arn = each.value
 }
 
 resource "aws_eks_node_group" "private" {
-  cluster_name    = aws_eks_cluster.main.name
+  count           = var.enable_eks ? 1 : 0
+  cluster_name    = aws_eks_cluster.main[0].name
   node_group_name = "${local.env}-private"
-  node_role_arn   = aws_iam_role.eks_nodes.arn
+  node_role_arn   = aws_iam_role.eks_nodes[0].arn
   subnet_ids      = [for subnet in aws_subnet.private : subnet.id]
   instance_types  = local.eks_node_group.instance_types
 
