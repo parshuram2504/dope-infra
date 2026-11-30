@@ -41,7 +41,7 @@ resource "aws_instance" "jump" {
   count                       = var.enable_jump_host ? 1 : 0
   ami                         = var.jump_host_ami
   instance_type               = var.jump_host_instance_type
-  key_name                    = local.eks_node_group.ssh_key_name
+  key_name                    = local.jump_host_ssh_key_name
   subnet_id                   = aws_subnet.public[0].id
   associate_public_ip_address = true
   vpc_security_group_ids      = [aws_security_group.jump[0].id]

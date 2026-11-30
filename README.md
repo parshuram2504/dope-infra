@@ -9,9 +9,8 @@ AWS credentials with permissions for the resources in this configuration. Use
 an instance role or Jenkins' AWS credentials integration; do not put credentials
 in the repository.
 
-The job can independently toggle the NAT gateway, EKS, and jump host. EKS
-requires the NAT gateway because its nodes run in private subnets. The jump
-host AMI ID and instance type are configurable per build. Unchecking
+The job can independently toggle the NAT gateway and jump host. The jump host
+AMI ID and instance type are configurable per build. Unchecking
 `ENABLE_RESOURCES` destroys all Terraform-managed resources; the build will
 proceed only if `CONFIRM_DESTROY` is set to `DESTROY`.
 

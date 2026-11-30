@@ -4,12 +4,6 @@ variable "enable_nat_gateway" {
   default     = true
 }
 
-variable "enable_eks" {
-  description = "Whether to create the EKS cluster and node group."
-  type        = bool
-  default     = true
-}
-
 variable "enable_jump_host" {
   description = "Whether to create the jump host and its security group."
   type        = bool

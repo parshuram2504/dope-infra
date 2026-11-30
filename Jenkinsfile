@@ -11,7 +11,6 @@ pipeline {
     string(name: 'TF_STATE_BUCKET', defaultValue: '', description: 'Globally unique S3 bucket name for Terraform state')
     booleanParam(name: 'CREATE_STATE_BUCKET', defaultValue: true, description: 'Create the state bucket if it does not exist; existing buckets are reused')
     booleanParam(name: 'ENABLE_NAT_GATEWAY', defaultValue: true, description: 'Create the NAT gateway and private-subnet egress route')
-    booleanParam(name: 'ENABLE_EKS', defaultValue: true, description: 'Create the EKS cluster and node group (requires NAT)')
     booleanParam(name: 'ENABLE_JUMP_HOST', defaultValue: true, description: 'Create the jump EC2 instance and security group')
     string(name: 'EC2_AMI', defaultValue: 'ami-0cd977c8141478382', description: 'AMI ID for the jump host in the configured AWS region')
     string(name: 'EC2_INSTANCE_TYPE', defaultValue: 't2.micro', description: 'Instance type for the jump host')
@@ -22,9 +21,6 @@ pipeline {
     stage('Validate parameters') {
       steps {
         script {
-          if (params.ENABLE_RESOURCES && params.ENABLE_EKS && !params.ENABLE_NAT_GATEWAY) {
-            error('ENABLE_EKS requires ENABLE_NAT_GATEWAY because the EKS nodes use private subnets.')
-          }
           if (!params.ENABLE_RESOURCES && params.CONFIRM_DESTROY != 'DESTROY') {
             error('Destruction was not confirmed. Set CONFIRM_DESTROY to DESTROY to proceed.')
           }
@@ -120,7 +116,6 @@ pipeline {
           sh '''
             terraform apply -input=false -auto-approve \
               -var="enable_nat_gateway=${ENABLE_NAT_GATEWAY}" \
-              -var="enable_eks=${ENABLE_EKS}" \
               -var="enable_jump_host=${ENABLE_JUMP_HOST}" \
               -var="jump_host_ami=${EC2_AMI}" \
               -var="jump_host_instance_type=${EC2_INSTANCE_TYPE}"
