@@ -35,6 +35,11 @@ resource "aws_eks_cluster" "main" {
     endpoint_public_access  = true
   }
 
+  access_config {
+    authentication_mode                         = "API_AND_CONFIG_MAP"
+    bootstrap_cluster_creator_admin_permissions = true # Optional: grants admin access to the IAM identity creating the cluster
+  }
+
   tags = {
     Name = "${local.env}-eks"
   }
