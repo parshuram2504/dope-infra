@@ -14,6 +14,17 @@ AMI ID and instance type are configurable per build. Unchecking
 `ENABLE_RESOURCES` destroys all Terraform-managed resources; the build will
 proceed only if `CONFIRM_DESTROY` is set to `DESTROY`.
 
+## Terraform modules
+
+- `modules/network` creates the VPC, subnets, routing, internet gateway, and
+  optional NAT gateway.
+- `modules/jump_host` creates the optional jump-host security group and EC2
+  instance.
+
+The root configuration wires the modules together and retains the AWS provider
+and S3 backend configuration. `moved` blocks in `main.tf` preserve existing
+Terraform-managed resources when their addresses move into the modules.
+
 The pipeline uses the S3 backend in [backend.tf](./backend.tf), with the key
 `dope-infra/terraform.tfstate` in `ap-south-1`. Set the `TF_STATE_BUCKET`
 build parameter to a globally unique bucket name. `CREATE_STATE_BUCKET` defaults
