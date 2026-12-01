@@ -10,6 +10,12 @@ variable "enable_jump_host" {
   default     = true
 }
 
+variable "enable_eks" {
+  description = "Whether to create the EKS cluster and managed node groups."
+  type        = bool
+  default     = true
+}
+
 variable "jump_host_ami" {
   description = "AMI ID to use for the jump host."
   type        = string
@@ -20,4 +26,40 @@ variable "jump_host_instance_type" {
   description = "EC2 instance type to use for the jump host."
   type        = string
   default     = "t2.micro"
+}
+
+variable "eks_cluster_name" {
+  description = "Name of the EKS cluster."
+  type        = string
+  default     = "dope-eks"
+}
+
+variable "eks_cluster_version" {
+  description = "Kubernetes version for the EKS cluster."
+  type        = string
+  default     = "1.31"
+}
+
+variable "eks_node_groups" {
+  description = "Managed EKS node groups."
+  type = map(object({
+    instance_types = list(string)
+    capacity_type  = string
+    scaling_config = object({
+      desired_size = number
+      min_size     = number
+      max_size     = number
+    })
+  }))
+  default = {
+    general = {
+      instance_types = ["t3.medium"]
+      capacity_type  = "ON_DEMAND"
+      scaling_config = {
+        desired_size = 2
+        min_size     = 1
+        max_size     = 3
+      }
+    }
+  }
 }

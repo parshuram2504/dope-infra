@@ -20,6 +20,8 @@ proceed only if `CONFIRM_DESTROY` is set to `DESTROY`.
   optional NAT gateway.
 - `modules/jump_host` creates the optional jump-host security group and EC2
   instance.
+- `modules/eks` creates the EKS cluster, cluster IAM role, managed node IAM role,
+  and configurable managed node groups in private subnets.
 
 The root configuration wires the modules together and retains the AWS provider
 and S3 backend configuration. `moved` blocks in `main.tf` preserve existing
