@@ -40,6 +40,12 @@ variable "eks_cluster_version" {
   default     = "1.31"
 }
 
+variable "eks_public_access_cidrs" {
+  description = "CIDRs allowed to reach the public EKS API endpoint. Replace the documentation CIDR before deployment."
+  type        = list(string)
+  default     = ["203.0.113.0/24"]
+}
+
 variable "eks_node_groups" {
   description = "Managed EKS node groups."
   type = map(object({
@@ -52,8 +58,8 @@ variable "eks_node_groups" {
     })
   }))
   default = {
-    general = {
-      instance_types = ["t3.medium"]
+    default = {
+      instance_types = ["c7i-flex.large"]
       capacity_type  = "ON_DEMAND"
       scaling_config = {
         desired_size = 2

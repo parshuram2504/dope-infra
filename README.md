@@ -9,8 +9,8 @@ AWS credentials with permissions for the resources in this configuration. Use
 an instance role or Jenkins' AWS credentials integration; do not put credentials
 in the repository.
 
-The job can independently toggle the NAT gateway and jump host. The jump host
-AMI ID and instance type are configurable per build. Unchecking
+The job can independently toggle the NAT gateway, jump host, and EKS cluster.
+The jump host AMI ID and instance type are configurable per build. Unchecking
 `ENABLE_RESOURCES` destroys all Terraform-managed resources; the build will
 proceed only if `CONFIRM_DESTROY` is set to `DESTROY`.
 
@@ -20,12 +20,17 @@ proceed only if `CONFIRM_DESTROY` is set to `DESTROY`.
   optional NAT gateway.
 - `modules/jump_host` creates the optional jump-host security group and EC2
   instance.
-- `modules/eks` creates the EKS cluster, cluster IAM role, managed node IAM role,
-  and configurable managed node groups in private subnets.
+- `modules/eks` creates the EKS cluster, KMS encryption key, cluster and node
+  IAM roles, and managed node groups in private subnets.
 
 The root configuration wires the modules together and retains the AWS provider
 and S3 backend configuration. `moved` blocks in `main.tf` preserve existing
 Terraform-managed resources when their addresses move into the modules.
+
+The EKS public API endpoint is restricted by `eks_public_access_cidrs`. Its
+default (`203.0.113.0/24`) is documentation-only; set this variable to your
+trusted public CIDR before deployment. The endpoint remains privately
+accessible from the VPC, and worker nodes run in the private subnets.
 
 The pipeline uses the S3 backend in [backend.tf](./backend.tf), with the key
 `dope-infra/terraform.tfstate` in `ap-south-1`. Set the `TF_STATE_BUCKET`

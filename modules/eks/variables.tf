@@ -1,3 +1,11 @@
+terraform {
+  required_providers {
+    aws = {
+      source = "hashicorp/aws"
+    }
+  }
+}
+
 variable "cluster_name" {
   description = "Name of the EKS cluster."
   type        = string
@@ -6,11 +14,10 @@ variable "cluster_name" {
 variable "cluster_version" {
   description = "Kubernetes version for the EKS cluster."
   type        = string
-  default     = "1.31"
 }
 
 variable "subnet_ids" {
-  description = "Subnet IDs used by the EKS cluster and managed node groups."
+  description = "Private subnet IDs used by the EKS cluster and managed node groups."
   type        = list(string)
 }
 
@@ -25,5 +32,9 @@ variable "node_groups" {
       max_size     = number
     })
   }))
-  default = {}
+}
+
+variable "public_access_cidrs" {
+  description = "CIDRs allowed to reach the public EKS API endpoint."
+  type        = list(string)
 }
