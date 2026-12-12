@@ -130,18 +130,22 @@ pipeline {
               if [ "$first_cidr" != "true" ]; then
                 eks_public_access_cidrs="${eks_public_access_cidrs},"
               fi
-              eks_public_access_cidrs="${eks_public_access_cidrs}\"${cidr}\""
+              cidr_value=$(printf '"%s"' "$cidr")
+              eks_public_access_cidrs="${eks_public_access_cidrs}${cidr_value}"
               first_cidr=false
             done
             IFS="$old_ifs"
             eks_public_access_cidrs="${eks_public_access_cidrs}]"
             export TF_VAR_eks_public_access_cidrs="$eks_public_access_cidrs"
+            unset TF_VAR_eks_cluster_version
+            if [ -n "$EKS_CLUSTER_VERSION" ]; then
+              export TF_VAR_eks_cluster_version="$EKS_CLUSTER_VERSION"
+            fi
 
             terraform apply -input=false -auto-approve \
               -var="enable_nat_gateway=${ENABLE_NAT_GATEWAY}" \
               -var="enable_jump_host=${ENABLE_JUMP_HOST}" \
               -var="enable_eks=${ENABLE_EKS}" \
-              -var="eks_cluster_version=${EKS_CLUSTER_VERSION}" \
               -var="jump_host_ami=${EC2_AMI}" \
               -var="jump_host_instance_type=${EC2_INSTANCE_TYPE}"
           '''

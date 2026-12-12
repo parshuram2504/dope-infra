@@ -31,7 +31,8 @@ The EKS public API endpoint is restricted by `eks_public_access_cidrs`. The
 Jenkins parameter `EKS_PUBLIC_ACCESS_CIDRS` accepts comma-separated CIDRs and
 defaults to `0.0.0.0/0`. Replace the default with your trusted public CIDR
 before deployment. The endpoint remains privately accessible from the VPC,
-and worker nodes run in the private subnets.
+and worker nodes run in the private subnets. `EKS_CLUSTER_VERSION` controls
+the Kubernetes version; if it is blank, Terraform's configured default is used.
 
 The pipeline uses the S3 backend in [backend.tf](./backend.tf), with the key
 `dope-infra/terraform.tfstate` in `ap-south-1`. Set the `TF_STATE_BUCKET`
