@@ -13,6 +13,7 @@ pipeline {
     booleanParam(name: 'ENABLE_NAT_GATEWAY', defaultValue: true, description: 'Create the NAT gateway and private-subnet egress route')
     booleanParam(name: 'ENABLE_JUMP_HOST', defaultValue: true, description: 'Create the jump EC2 instance and security group')
     booleanParam(name: 'ENABLE_EKS', defaultValue: true, description: 'Create or keep the EKS cluster and managed node groups')
+    string(name: 'EKS_CLUSTER_VERSION', defaultValue: '1.31', description: 'Kubernetes version for the EKS cluster')
     string(name: 'EKS_PUBLIC_ACCESS_CIDRS', defaultValue: '0.0.0.0/0', description: 'Comma-separated CIDRs allowed to reach the public EKS API endpoint')
     string(name: 'EC2_AMI', defaultValue: 'ami-0cd977c8141478382', description: 'AMI ID for the jump host in the configured AWS region')
     string(name: 'EC2_INSTANCE_TYPE', defaultValue: 't2.micro', description: 'Instance type for the jump host')
@@ -140,6 +141,7 @@ pipeline {
               -var="enable_nat_gateway=${ENABLE_NAT_GATEWAY}" \
               -var="enable_jump_host=${ENABLE_JUMP_HOST}" \
               -var="enable_eks=${ENABLE_EKS}" \
+              -var="eks_cluster_version=${EKS_CLUSTER_VERSION}" \
               -var="jump_host_ami=${EC2_AMI}" \
               -var="jump_host_instance_type=${EC2_INSTANCE_TYPE}"
           '''

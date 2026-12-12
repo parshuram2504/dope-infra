@@ -37,7 +37,7 @@ variable "eks_cluster_name" {
 variable "eks_cluster_version" {
   description = "Kubernetes version for the EKS cluster."
   type        = string
-  default     = "1.37"
+  default     = "1.31"
 }
 
 variable "eks_public_access_cidrs" {
