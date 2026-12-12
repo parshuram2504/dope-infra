@@ -134,12 +134,12 @@ pipeline {
             done
             IFS="$old_ifs"
             eks_public_access_cidrs="${eks_public_access_cidrs}]"
+            export TF_VAR_eks_public_access_cidrs="$eks_public_access_cidrs"
 
             terraform apply -input=false -auto-approve \
               -var="enable_nat_gateway=${ENABLE_NAT_GATEWAY}" \
               -var="enable_jump_host=${ENABLE_JUMP_HOST}" \
               -var="enable_eks=${ENABLE_EKS}" \
-              -var="eks_public_access_cidrs=${eks_public_access_cidrs}" \
               -var="jump_host_ami=${EC2_AMI}" \
               -var="jump_host_instance_type=${EC2_INSTANCE_TYPE}"
           '''
