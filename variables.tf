@@ -41,9 +41,9 @@ variable "eks_cluster_version" {
 }
 
 variable "eks_public_access_cidrs" {
-  description = "CIDRs allowed to reach the public EKS API endpoint. Replace the documentation CIDR before deployment."
+  description = "CIDRs allowed to reach the public EKS API endpoint."
   type        = list(string)
-  default     = ["203.0.113.0/24"]
+  default     = ["0.0.0.0/0"]
 }
 
 variable "eks_node_groups" {

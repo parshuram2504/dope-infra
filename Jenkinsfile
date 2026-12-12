@@ -13,6 +13,7 @@ pipeline {
     booleanParam(name: 'ENABLE_NAT_GATEWAY', defaultValue: true, description: 'Create the NAT gateway and private-subnet egress route')
     booleanParam(name: 'ENABLE_JUMP_HOST', defaultValue: true, description: 'Create the jump EC2 instance and security group')
     booleanParam(name: 'ENABLE_EKS', defaultValue: true, description: 'Create or keep the EKS cluster and managed node groups')
+    string(name: 'EKS_PUBLIC_ACCESS_CIDRS', defaultValue: '0.0.0.0/0', description: 'Comma-separated CIDRs allowed to reach the public EKS API endpoint')
     string(name: 'EC2_AMI', defaultValue: 'ami-0cd977c8141478382', description: 'AMI ID for the jump host in the configured AWS region')
     string(name: 'EC2_INSTANCE_TYPE', defaultValue: 't2.micro', description: 'Instance type for the jump host')
     string(name: 'CONFIRM_DESTROY', defaultValue: '', description: 'Type DESTROY when ENABLE_RESOURCES is unchecked')
@@ -30,6 +31,9 @@ pipeline {
           }
           if (params.ENABLE_RESOURCES && (!params.EC2_AMI.trim() || !params.EC2_INSTANCE_TYPE.trim())) {
             error('EC2_AMI and EC2_INSTANCE_TYPE must not be empty.')
+          }
+          if (params.ENABLE_RESOURCES && params.ENABLE_EKS && !params.EKS_PUBLIC_ACCESS_CIDRS.trim()) {
+            error('EKS_PUBLIC_ACCESS_CIDRS must not be empty.')
           }
         }
       }
@@ -115,10 +119,27 @@ pipeline {
            credentialsId: 'terraform_actions']
         ]) {
           sh '''
+            eks_public_access_cidrs='['
+            first_cidr=true
+            old_ifs="$IFS"
+            IFS=','
+            for cidr in $EKS_PUBLIC_ACCESS_CIDRS; do
+              cidr=$(printf '%s' "$cidr" | sed 's/^ *//;s/ *$//')
+              [ -n "$cidr" ] || continue
+              if [ "$first_cidr" != "true" ]; then
+                eks_public_access_cidrs="${eks_public_access_cidrs},"
+              fi
+              eks_public_access_cidrs="${eks_public_access_cidrs}\"${cidr}\""
+              first_cidr=false
+            done
+            IFS="$old_ifs"
+            eks_public_access_cidrs="${eks_public_access_cidrs}]"
+
             terraform apply -input=false -auto-approve \
               -var="enable_nat_gateway=${ENABLE_NAT_GATEWAY}" \
               -var="enable_jump_host=${ENABLE_JUMP_HOST}" \
               -var="enable_eks=${ENABLE_EKS}" \
+              -var="eks_public_access_cidrs=${eks_public_access_cidrs}" \
               -var="jump_host_ami=${EC2_AMI}" \
               -var="jump_host_instance_type=${EC2_INSTANCE_TYPE}"
           '''
