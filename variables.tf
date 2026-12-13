@@ -47,9 +47,9 @@ variable "eks_public_access_cidrs" {
 }
 
 variable "console_principal_arn" {
-  description = "IAM role or user ARN granted view access to the EKS cluster."
+  description = "IAM principal ARN granted view access to the EKS cluster."
   type        = string
-  default     = ""
+  default     = "arn:aws:iam::790954697386:root"
 }
 
 variable "eks_node_groups" {
