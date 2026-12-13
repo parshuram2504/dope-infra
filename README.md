@@ -33,6 +33,12 @@ defaults to `0.0.0.0/0`. Replace the default with your trusted public CIDR
 before deployment. The endpoint remains privately accessible from the VPC,
 and worker nodes run in the private subnets. `EKS_CLUSTER_VERSION` controls
 the Kubernetes version; if it is blank, Terraform's configured default is used.
+To grant Kubernetes resource-view access in the AWS console, set
+`EKS_CONSOLE_PRINCIPAL_ARN` to the IAM role or user ARN used in the console.
+Terraform creates an EKS access entry and associates the cluster-wide
+`AmazonEKSAdminViewPolicy`. Leave the parameter blank to skip creating the
+access entry. The Jenkins AWS identity must be permitted to create EKS access
+entries and associate EKS access policies.
 
 The pipeline uses the S3 backend in [backend.tf](./backend.tf), with the key
 `dope-infra/terraform.tfstate` in `ap-south-1`. Set the `TF_STATE_BUCKET`

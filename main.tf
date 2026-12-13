@@ -25,9 +25,10 @@ module "eks" {
   source = "./modules/eks"
   count  = var.enable_eks ? 1 : 0
 
-  cluster_name        = var.eks_cluster_name
-  cluster_version     = var.eks_cluster_version
-  subnet_ids          = module.network.private_subnet_ids
-  node_groups         = var.eks_node_groups
-  public_access_cidrs = var.eks_public_access_cidrs
+  cluster_name          = var.eks_cluster_name
+  cluster_version       = var.eks_cluster_version
+  subnet_ids            = module.network.private_subnet_ids
+  node_groups           = var.eks_node_groups
+  public_access_cidrs   = var.eks_public_access_cidrs
+  console_principal_arn = var.console_principal_arn
 }

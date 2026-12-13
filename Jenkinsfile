@@ -15,6 +15,7 @@ pipeline {
     booleanParam(name: 'ENABLE_EKS', defaultValue: true, description: 'Create or keep the EKS cluster and managed node groups')
     string(name: 'EKS_CLUSTER_VERSION', defaultValue: '1.31', description: 'Kubernetes version for the EKS cluster')
     string(name: 'EKS_PUBLIC_ACCESS_CIDRS', defaultValue: '0.0.0.0/0', description: 'Comma-separated CIDRs allowed to reach the public EKS API endpoint')
+    string(name: 'EKS_CONSOLE_PRINCIPAL_ARN', defaultValue: '', description: 'IAM role or user ARN that should have view access to the EKS cluster')
     string(name: 'EC2_AMI', defaultValue: 'ami-0cd977c8141478382', description: 'AMI ID for the jump host in the configured AWS region')
     string(name: 'EC2_INSTANCE_TYPE', defaultValue: 't2.micro', description: 'Instance type for the jump host')
     string(name: 'CONFIRM_DESTROY', defaultValue: '', description: 'Type DESTROY when ENABLE_RESOURCES is unchecked')
@@ -137,6 +138,7 @@ pipeline {
             IFS="$old_ifs"
             eks_public_access_cidrs="${eks_public_access_cidrs}]"
             export TF_VAR_eks_public_access_cidrs="$eks_public_access_cidrs"
+            export TF_VAR_console_principal_arn="$EKS_CONSOLE_PRINCIPAL_ARN"
             unset TF_VAR_eks_cluster_version
             if [ -n "$EKS_CLUSTER_VERSION" ]; then
               export TF_VAR_eks_cluster_version="$EKS_CLUSTER_VERSION"

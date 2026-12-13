@@ -38,3 +38,9 @@ variable "public_access_cidrs" {
   description = "CIDRs allowed to reach the public EKS API endpoint."
   type        = list(string)
 }
+
+variable "console_principal_arn" {
+  description = "IAM role or user ARN granted view access to the EKS cluster."
+  type        = string
+  default     = ""
+}

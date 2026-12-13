@@ -46,6 +46,12 @@ variable "eks_public_access_cidrs" {
   default     = ["0.0.0.0/0"]
 }
 
+variable "console_principal_arn" {
+  description = "IAM role or user ARN granted view access to the EKS cluster."
+  type        = string
+  default     = ""
+}
+
 variable "eks_node_groups" {
   description = "Managed EKS node groups."
   type = map(object({
