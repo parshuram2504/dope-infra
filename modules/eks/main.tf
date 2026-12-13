@@ -81,6 +81,19 @@ resource "aws_eks_access_policy_association" "console_user_view" {
   }
 }
 
+resource "aws_eks_access_policy_association" "console_user_default_namespace_admin" {
+  count = trimspace(var.console_principal_arn) == "" ? 0 : 1
+
+  cluster_name  = aws_eks_cluster.main.name
+  principal_arn = aws_eks_access_entry.console_user[count.index].principal_arn
+  policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSAdminPolicy"
+
+  access_scope {
+    type       = "namespace"
+    namespaces = ["default"]
+  }
+}
+
 data "aws_iam_policy_document" "eks_node_assume" {
   statement {
     actions = ["sts:AssumeRole"]
