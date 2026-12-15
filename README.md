@@ -36,12 +36,11 @@ and worker nodes run in the private subnets. `EKS_CLUSTER_VERSION` defaults to
 `EKS_CONSOLE_PRINCIPAL_ARN` defaults to
 `arn:aws:iam::790954697386:root`. Terraform creates an EKS access entry for
 that IAM principal and associates the cluster-wide
-`AmazonEKSAdminViewPolicy` for viewing, plus `AmazonEKSAdminPolicy` scoped to
-the `default` namespace for deploying and managing resources there. Override
-the ARN for a different console identity, or leave it blank to skip creating
-the access entry. Helm charts that create cluster-wide resources or resources
-in other namespaces need additional access. The Jenkins AWS identity must be
-permitted to create EKS access entries and associate EKS access policies.
+`AmazonEKSClusterAdminPolicy`. This grants full administrative access to
+cluster-scoped resources and all namespaces. Override the ARN for a different
+console identity, or leave it blank to skip creating the access entry. The
+Jenkins AWS identity must be permitted to create EKS access entries and
+associate EKS access policies.
 
 The pipeline uses the S3 backend in [backend.tf](./backend.tf), with the key
 `dope-infra/terraform.tfstate` in `ap-south-1`. Set the `TF_STATE_BUCKET`
