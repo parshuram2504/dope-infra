@@ -31,4 +31,5 @@ module "eks" {
   node_groups           = var.eks_node_groups
   public_access_cidrs   = var.eks_public_access_cidrs
   console_principal_arn = var.console_principal_arn
+  eks_addon_versions    = var.eks_addon_versions
 }
