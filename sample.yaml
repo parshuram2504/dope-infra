@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dope
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/parshuram2504/Dope.git
+    targetRevision: main
+    path: helm-chart
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: dope
+  syncPolicy:
+    automated: {}
