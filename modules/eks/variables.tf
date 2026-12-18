@@ -17,7 +17,12 @@ variable "cluster_version" {
 }
 
 variable "subnet_ids" {
-  description = "Private subnet IDs used by the EKS cluster and managed node groups."
+  description = "Private subnet IDs used by the managed node groups."
+  type        = list(string)
+}
+
+variable "cluster_subnet_ids" {
+  description = "Public subnet IDs used by the EKS cluster control-plane ENIs."
   type        = list(string)
 }
 

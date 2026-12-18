@@ -27,6 +27,7 @@ module "eks" {
 
   cluster_name          = var.eks_cluster_name
   cluster_version       = var.eks_cluster_version
+  cluster_subnet_ids    = module.network.public_subnet_ids
   subnet_ids            = module.network.private_subnet_ids
   node_groups           = var.eks_node_groups
   public_access_cidrs   = var.eks_public_access_cidrs
